@@ -3,12 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Control de Combustible - Flota Emporium</title>
+  <title>Control de Combustible - Transporte Emporium</title>
   <style>
     :root {
       --primary: #0f172a;
       --accent: #2563eb;
       --accent-hover: #1d4ed8;
+      --whatsapp: #16a34a;
+      --whatsapp-hover: #15803d;
       --bg: #f1f5f9;
       --card: #ffffff;
       --text: #1e293b;
@@ -45,12 +47,16 @@
       padding: 10px; background: #f8fafc;
     }
     .photo-buttons { display: flex; gap: 8px; margin-top: 6px; }
+    .actions-row { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
     .btn {
       border: none; border-radius: 7px; padding: 10px 14px;
       font-size: 0.92rem; font-weight: 600; cursor: pointer; width: 100%;
     }
     .btn-primary { background: var(--accent); color: #fff; }
     .btn-primary:hover { background: var(--accent-hover); }
+    .btn-wa { background: var(--whatsapp); color: #fff; flex: 1; min-width: 150px; }
+    .btn-wa:hover { background: var(--whatsapp-hover); }
+    .btn-secondary { background: #e2e8f0; color: #0f172a; flex: 1; min-width: 130px; }
     .btn-photo-cam { background: #0f172a; color: #fff; flex: 1; }
     .btn-photo-gal { background: #e2e8f0; color: #0f172a; flex: 1; }
     .btn-sm { width: auto; padding: 5px 9px; font-size: 0.8rem; }
@@ -99,8 +105,8 @@
 <body>
   <div class="container">
     <header>
-      <h1>Control de Combustible - Flota Emporium</h1>
-      <p>Registro, fotos de ticket/dispensador y acumulado por unidad</p>
+      <h1>Control de Combustible - Transporte Emporium</h1>
+      <p>Registro, fotos de ticket/dispensador, acumulado y reporte por WhatsApp</p>
     </header>
 
     <div class="grid">
@@ -133,18 +139,7 @@
           </div>
           <div class="form-group">
             <label for="chofer">Chofer</label>
-            <select id="chofer">
-              <option value="">-- Seleccionar Chofer --</option>
-              <option value="Nestor Daniel">Nestor Daniel</option>
-              <option value="Luis Guzman">Luis Guzman</option>
-              <option value="Chofer 1">Chofer 1</option>
-              <option value="Chofer 2">Chofer 2</option>
-              <option value="Chofer 3">Chofer 3</option>
-              <option value="Chofer 4">Chofer 4</option>
-              <option value="Chofer 5">Chofer 5</option>
-              <option value="Chofer 6">Chofer 6</option>
-              <option value="Chofer 7">Chofer 7</option>
-            </select>
+            <select id="chofer"></select>
           </div>
           <div class="form-group">
             <label for="litros">Litros Surtidos (L)</label>
@@ -157,8 +152,8 @@
 
           <div class="form-group full photo-box">
             <label>Foto de Ticket / Dispensador (Camara o Galeria)</label>
-            <input type="file" id="inputCamara" accept="image/*" capture="environment" style="display:none;" onchange="window.f(this)" />
-            <input type="file" id="inputGaleria" accept="image/*" style="display:none;" onchange="window.f(this)" />
+            <input type="file" id="inputCamara" accept="image/*" capture="environment" style="position:fixed; left:-9999px; opacity:0;" onchange="window.f(this)" />
+            <input type="file" id="inputGaleria" accept="image/*" style="position:fixed; left:-9999px; opacity:0;" onchange="window.f(this)" />
             <div class="photo-buttons">
               <button type="button" class="btn btn-photo-cam" onclick="window.c()">Tomar Foto (Camara)</button>
               <button type="button" class="btn btn-photo-gal" onclick="window.gal()">Abrir Galeria</button>
@@ -175,9 +170,271 @@
 
           <div class="form-group full">
             <button type="button" id="btnGuardar" class="btn btn-primary" onclick="window.g()">+ Guardar Surtido</button>
+            <div class="actions-row">
+              <button type="button" id="btnWhatsApp" class="btn btn-wa" onclick="window.wa()">Compartir WhatsApp</button>
+              <button type="button" id="btnCsv" class="btn btn-secondary" onclick="window.csv()">Descargar CSV</button>
+            </div>
             <div id="statusMsg" class="status-msg"></div>
           </div>
         </div>
       </div>
 
       <div>
+        <div class="card">
+          <h2>Litros Acumulados por Camion</h2>
+          <div class="total-banner">
+            <span>Total General Surtido:</span>
+            <span id="totalGeneral">0.00 L</span>
+          </div>
+          <div id="resumenUnidades"></div>
+        </div>
+
+        <div class="card">
+          <h2>Historial de Surtidos</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Fecha</th>
+                  <th>Unidad</th>
+                  <th>Chofer</th>
+                  <th>Litros</th>
+                  <th>Obs.</th>
+                  <th>Foto</th>
+                  <th>Accion</th>
+                </tr>
+              </thead>
+              <tbody id="cuerpoTabla"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="modalFoto" class="modal-bg" onclick="window.cerrarModal()">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <img id="modalImg" src="" alt="Foto ampliada" />
+      <div style="margin-top:10px;">
+        <button type="button" class="btn btn-sm btn-primary" onclick="window.cerrarModal()">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var skey = "emporium_combustible_rows_v1";
+      var units = [
+        { id: "NPR 01", modelo: "Chevrolet NPR", placa: "A91BF8M" },
+        { id: "NPR 02", modelo: "Chevrolet NPR", placa: "A21AM9G" },
+        { id: "Fuso 03", modelo: "Mitsubishi Fuso Canter", placa: "A37AJ01" },
+        { id: "NPR 04", modelo: "Chevrolet NPR", placa: "A15AM5G" },
+        { id: "L300 05", modelo: "Mitsubishi L300", placa: "A15BP7M" },
+        { id: "JAC 06", modelo: "JAC Camion", placa: "A88ET1M" },
+        { id: "JAC 07", modelo: "JAC Camion", placa: "A80ET6M" }
+      ];
+
+      // Edita aqui los nombres reales de los choferes de Transporte Emporium
+      var drivers = [
+        "Nestor Daniel",
+        "Luis Guzman",
+        "Chofer 1",
+        "Chofer 2",
+        "Chofer 3",
+        "Chofer 4",
+        "Chofer 5"
+      ];
+
+      var memRows = [];
+      var rows = [];
+      var fUrl = "";
+
+      function poblarChoferes() {
+        var sel = document.getElementById("chofer");
+        if (!sel) return;
+        var html = '<option value="">-- Seleccionar Chofer --</option>';
+        for (var i = 0; i < drivers.length; i++) {
+          var d = drivers[i];
+          html += '<option value="' + d + '">' + d + '</option>';
+        }
+        sel.innerHTML = html;
+      }
+
+      function cargarInicial() {
+        try {
+          var raw = window.localStorage ? window.localStorage.getItem(skey) : null;
+          if (raw) {
+            var parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) {
+              rows = parsed;
+              memRows = parsed.slice();
+              return;
+            }
+          }
+        } catch (e) {}
+        rows = memRows.slice();
+      }
+
+      function saveLocal() {
+        memRows = Array.isArray(rows) ? rows.slice() : [];
+        try {
+          if (window.localStorage) {
+            window.localStorage.setItem(skey, JSON.stringify(rows));
+          }
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function msg(texto, esError) {
+        var el = document.getElementById("statusMsg");
+        if (!el) return;
+        el.textContent = texto || "";
+        el.className = "status-msg " + (esError ? "status-err" : "status-ok");
+      }
+
+      function fmtDate(f) {
+        return f || new Date().toISOString().slice(0, 10);
+      }
+
+      window.c = function () {
+        var inp = document.getElementById("inputCamara");
+        if (!inp) return;
+        try {
+          inp.focus();
+          inp.click();
+        } catch (e) {
+          msg("No se pudo abrir la camara. Revisa los permisos de Chrome para Camara.", true);
+        }
+      };
+
+      window.gal = function () {
+        var inp = document.getElementById("inputGaleria");
+        if (!inp) return;
+        try {
+          inp.focus();
+          inp.click();
+        } catch (e) {
+          msg("No se pudo abrir la galeria. Revisa los permisos de Archivos/Fotos en Chrome.", true);
+        }
+      };
+
+      window.qf = function () {
+        fUrl = "";
+        var ic = document.getElementById("inputCamara");
+        var ig = document.getElementById("inputGaleria");
+        var pw = document.getElementById("previewWrap");
+        var pi = document.getElementById("previewImg");
+        var pn = document.getElementById("previewNombre");
+        if (ic) ic.value = "";
+        if (ig) ig.value = "";
+        if (pi) pi.src = "";
+        if (pn) pn.textContent = "Foto lista";
+        if (pw) pw.style.display = "none";
+      };
+
+      window.f = function (inputEl) {
+        if (!inputEl || !inputEl.files || !inputEl.files[0]) return;
+        var file = inputEl.files[0];
+        var reader = new FileReader();
+        reader.onload = function (ev) {
+          var img = new Image();
+          img.onload = function () {
+            var maxW = 900;
+            var w = img.width || 900;
+            var h = img.height || 900;
+            if (w > maxW) {
+              h = Math.round((h * maxW) / w);
+              w = maxW;
+            }
+            var canvas = document.createElement("canvas");
+            canvas.width = w;
+            canvas.height = h;
+            var ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, w, h);
+            fUrl = canvas.toDataURL("image/jpeg", 0.65);
+
+            var pw = document.getElementById("previewWrap");
+            var pi = document.getElementById("previewImg");
+            var pn = document.getElementById("previewNombre");
+            if (pi) pi.src = fUrl;
+            if (pn) pn.textContent = file.name || "Foto lista";
+            if (pw) pw.style.display = "flex";
+            msg("Foto cargada correctamente.", false);
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      };
+
+      window.m = function (src) {
+        if (!src) return;
+        var mod = document.getElementById("modalFoto");
+        var mImg = document.getElementById("modalImg");
+        if (mImg) mImg.src = src;
+        if (mod) mod.className = "modal-bg open";
+      };
+
+      window.cerrarModal = function () {
+        var mod = document.getElementById("modalFoto");
+        if (mod) mod.className = "modal-bg";
+      };
+
+      window.u = function () {
+        var us = document.getElementById("unidad");
+        var mi = document.getElementById("modelo");
+        var ps = document.getElementById("placa");
+        if (!us || !mi || !ps) return;
+        for (var i = 0; i < units.length; i++) {
+          if (units[i].id === us.value) {
+            mi.value = units[i].modelo;
+            ps.value = units[i].placa;
+            break;
+          }
+        }
+      };
+
+      window.r = function () {
+        var totales = {};
+        for (var i = 0; i < units.length; i++) totales[units[i].id] = 0;
+
+        var totalG = 0;
+        for (var j = 0; j < rows.length; j++) {
+          var lit = Number(rows[j].litros) || 0;
+          totalG += lit;
+          if (totales[rows[j].unidad] === undefined) totales[rows[j].unidad] = 0;
+          totales[rows[j].unidad] += lit;
+        }
+
+        var tgEl = document.getElementById("totalGeneral");
+        if (tgEl) tgEl.textContent = totalG.toFixed(2) + " L";
+
+        var resEl = document.getElementById("resumenUnidades");
+        if (resEl) {
+          var htmlRes = "";
+          for (var k = 0; k < units.length; k++) {
+            var uid = units[k].id;
+            htmlRes += '<div class="unit-row"><span>' + uid + ' (' + units[k].placa + ')</span><strong>' + (totales[uid] || 0).toFixed(2) + ' L</strong></div>';
+          }
+          resEl.innerHTML = htmlRes;
+        }
+
+        var tb = document.getElementById("cuerpoTabla");
+        if (tb) {
+          if (!rows.length) {
+            tb.innerHTML = '<tr><td colspan="7">Sin registros guardados todavia.</td></tr>';
+            return;
+          }
+          var htmlRows = "";
+          for (var m = rows.length - 1; m >= 0; m--) {
+            var rItem = rows[m];
+            var fotoCell = rItem.foto
+              ? '<img class="thumb-mini" src="' + rItem.foto + '" alt="Ticket" onclick="window.m(this.src)" />'
+              : "-";
+            htmlRows += '<tr>' +
+              '<td>' + (rItem.fecha || "") + '</td>' +
+              '<td>' + (rItem.unidad || "") + '</td>' +
+              '<td>' + (rItem.chofer || "") + '</td>' +
+              '<td>' + (Number(rItem.litros) || 0).toFixed(2) + ' L</td>' +
+              '<td>' + (rItem
