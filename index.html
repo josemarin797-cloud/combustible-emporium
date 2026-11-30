@@ -246,6 +246,15 @@
       background: #1e293b;
     }
 
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .btn-danger:hover {
+      background: #b91c1c;
+    }
+
     .btn-danger-sm {
       background: #fee2e2;
       color: var(--danger);
@@ -514,6 +523,7 @@
       <div class="actions">
         <button type="button" id="btnWhatsApp" class="btn btn-whatsapp" onclick="window.wa()">Enviar / Compartir por WhatsApp</button>
         <button type="button" id="btnCSV" class="btn btn-secondary" onclick="window.csv()">Descargar Excel (CSV)</button>
+        <button type="button" id="btnBorrarTodo" class="btn btn-danger" onclick="window.resetAll()">Borrar Todo</button>
       </div>
     </div>
 
@@ -868,6 +878,23 @@
     if (fu) fu.value = "ALL";
     if (fm) fm.value = "";
     window.r();
+  };
+
+  window.resetAll = function() {
+    if (rows.length === 0) {
+      msg("No hay registros para borrar.", true);
+      return;
+    }
+    if (!confirm("¿Seguro que deseas borrar TODOS los registros de combustible y reiniciar los acumulados a 0.00 L?")) {
+      return;
+    }
+    rows = [];
+    try {
+      localStorage.removeItem(skey);
+    } catch (e) {}
+    window.qf();
+    window.r();
+    msg("Historial borrado por completo. Todo listo para comenzar desde cero.", false);
   };
 
   window.csv = function() {
