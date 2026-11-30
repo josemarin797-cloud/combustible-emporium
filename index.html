@@ -577,13 +577,14 @@
 
 <script>
 (function() {
+  // Ajusta "sugerido" (en litros) para cada camion segun tu criterio de despacho
   var units = [
-    { id: "NPR 01", modelo: "Chevrolet NPR", placa: "A91BF8M" },
-    { id: "NPR 02", modelo: "Chevrolet NPR", placa: "A21AM9G" },
-    { id: "Fuso 03", modelo: "Mitsubishi Fuso Canter FE85", placa: "A37AJ01" },
-    { id: "NPR 04", modelo: "Chevrolet NPR", placa: "A15AM5G" },
-    { id: "JAC 06", modelo: "JAC", placa: "A88ET1M" },
-    { id: "JAC 07", modelo: "JAC", placa: "A80ET6M" }
+    { id: "NPR 01", modelo: "Chevrolet NPR", placa: "A91BF8M", sugerido: 40 },
+    { id: "NPR 02", modelo: "Chevrolet NPR", placa: "A21AM9G", sugerido: 40 },
+    { id: "Fuso 03", modelo: "Mitsubishi Fuso Canter FE85", placa: "A37AJ01", sugerido: 40 },
+    { id: "NPR 04", modelo: "Chevrolet NPR", placa: "A15AM5G", sugerido: 40 },
+    { id: "JAC 06", modelo: "JAC", placa: "A88ET1M", sugerido: 60 },
+    { id: "JAC 07", modelo: "JAC", placa: "A80ET6M", sugerido: 60 }
   ];
 
   var skey = "emp_fuel_v16";
@@ -933,50 +934,63 @@
       return;
     }
 
-    var tot = 0;
-    var porUnidad = {};
-    for (var i = 0; i < list.length; i++) {
-      var lit = Number(list[i].litros) || 0;
-      tot += lit;
-      var uid = list[i].unidad;
-      if (!porUnidad[uid]) {
-        porUnidad[uid] = { placa: list[i].placa || "", lit: 0 };
-      }
-      porUnidad[uid].lit += lit;
+    var sum = {};
+    for (var i = 0; i < units.length; i++) {
+      sum[units[i].id] = {
+        modelo: units[i].modelo,
+        placa: units[i].placa,
+        sugerido: Number(units[i].sugerido) || 0,
+        cnt: 0,
+        lit: 0
+      };
     }
 
-    var line = "━━━━━━━━━━━━━━━━━━";
-    var txt = "⛽ *REPORTE DE COMBUSTIBLE*\n";
+    var grand = 0;
+    for (var j = 0; j < list.length; j++) {
+      var x = list[j];
+      if (!sum[x.unidad]) {
+        sum[x.unidad] = {
+          modelo: x.modelo || "",
+          placa: x.placa || "",
+          sugerido: 0,
+          cnt: 0,
+          lit: 0
+        };
+      }
+      var lVal = Number(x.litros) || 0;
+      sum[x.unidad].cnt += 1;
+      sum[x.unidad].lit += lVal;
+      grand += lVal;
+    }
+
+    var sep = "━━━━━━━━━━━━━━━━━━";
+    var txt = "⛽ *LITROS ACUMULADOS POR CAMIÓN*\n";
     txt += "*Transporte Automercados Emporium*\n";
-    txt += line + "\n";
-    txt += "📊 *TOTAL GENERAL:* " + tot.toFixed(2) + " L\n";
-    txt += "📋 *REGISTROS:* " + list.length + "\n\n";
+    txt += sep + "\n";
+    txt += "📊 *Total General Surtido:* *" + grand.toFixed(2) + " L*\n\n";
 
-    txt += "🚛 *ACUMULADO POR UNIDAD:*\n";
-    for (var uKey in porUnidad) {
-      if (Object.prototype.hasOwnProperty.call(porUnidad, uKey)) {
-        txt += "• *" + uKey + "* (" + porUnidad[uKey].placa + "): *" + porUnidad[uKey].lit.toFixed(2) + " L*\n";
-      }
+    for (var k = 0; k < units.length; k++) {
+      var u = units[k];
+      var d = sum[u.id];
+      var dif = d.sugerido - d.lit;
+      var estadoSug = dif > 0
+        ? "Falta: *" + dif.toFixed(2) + " L*"
+        : (dif < 0 ? "Exceso: *+" + Math.abs(dif).toFixed(2) + " L*" : "Completo");
+
+      txt += "🚛 *" + u.id + "* | " + u.modelo + " (" + u.placa + ")\n";
+      txt += "• Surtidos: *" + d.cnt + "*  |  Total: *" + d.lit.toFixed(2) + " L*\n";
+      txt += "• Sugerido: *" + d.sugerido.toFixed(2) + " L* (" + estadoSug + ")\n\n";
     }
 
-    txt += "\n" + line + "\n";
-    txt += "📝 *DETALLE DE SURTIDOS:*\n\n";
-
-    var maxItems = Math.min(list.length, 20);
-    for (var j = 0; j < maxItems; j++) {
-      var r = list[j];
-      txt += "*" + (j + 1) + ". " + r.unidad + "* (" + r.placa + ")\n";
-      txt += "📅 Fecha: " + fmtDate(r.fecha) + "\n";
-      txt += "👤 Chofer: " + r.chofer + "\n";
-      txt += "⛽ Litros: *" + (Number(r.litros) || 0).toFixed(2) + " L*\n";
-      if (r.observacion) {
-        txt += "📍 Obs: " + r.observacion + "\n";
-      }
+    txt += sep + "\n";
+    txt += "📝 *ÚLTIMOS SURTIDOS:*\n\n";
+    var maxItems = Math.min(list.length, 15);
+    for (var m = 0; m < maxItems; m++) {
+      var r = list[m];
+      txt += (m + 1) + ". *" + r.unidad + "* (" + r.placa + ") - *" + (Number(r.litros) || 0).toFixed(2) + " L*\n";
+      txt += "   📅 " + fmtDate(r.fecha) + " | 👤 " + r.chofer;
+      if (r.observacion) txt += " | 📍 " + r.observacion;
       txt += "\n";
-    }
-
-    if (list.length > 20) {
-      txt += "_...y " + (list.length - 20) + " registros más en el archivo CSV._\n";
     }
 
     window.csv();
