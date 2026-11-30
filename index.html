@@ -292,7 +292,7 @@
 
     .summary-table th, .summary-table td,
     .history-table th, .history-table td {
-      padding: 9px 10px;
+      padding: 9px 8px;
       text-align: left;
       border-bottom: 1px solid #e2e8f0;
     }
@@ -301,7 +301,7 @@
       background: #f8fafc;
       color: #475569;
       font-weight: 700;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       text-transform: uppercase;
     }
 
@@ -311,7 +311,18 @@
       padding: 3px 8px;
       border-radius: 999px;
       font-weight: 700;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
+      white-space: nowrap;
+    }
+
+    .badge-sug {
+      background: #dcfce7;
+      color: #166534;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.8rem;
+      white-space: nowrap;
     }
 
     .toolbar {
@@ -511,15 +522,16 @@
               <th>Placa</th>
               <th>Surtidos</th>
               <th>Total Litros</th>
+              <th>Sugerido</th>
             </tr>
           </thead>
           <tbody id="summaryBody">
-            <tr><td><strong>NPR 01</strong></td><td>Chevrolet NPR</td><td>A91BF8M</td><td>0</td><td><span class="badge-liters">0.00 L</span></td></tr>
-            <tr><td><strong>NPR 02</strong></td><td>Chevrolet NPR</td><td>A21AM9G</td><td>0</td><td><span class="badge-liters">0.00 L</span></td></tr>
-            <tr><td><strong>Fuso 03</strong></td><td>Mitsubishi Fuso Canter FE85</td><td>A37AJ01</td><td>0</td><td><span class="badge-liters">0.00 L</span></td></tr>
-            <tr><td><strong>NPR 04</strong></td><td>Chevrolet NPR</td><td>A15AM5G</td><td>0</td><td><span class="badge-liters">0.00 L</span></td></tr>
-            <tr><td><strong>JAC 06</strong></td><td>JAC</td><td>A88ET1M</td><td>0</td><td><span class="badge-liters">0.00 L</span></td></tr>
-            <tr><td><strong>JAC 07</strong></td><td>JAC</td><td>A80ET6M</td><td>0</td><td><span class="badge-liters">0.00 L</span></td></tr>
+            <tr><td><strong>NPR 01</strong></td><td>Chevrolet NPR</td><td>A91BF8M</td><td>0</td><td><span class="badge-liters">0.00 L</span></td><td><span class="badge-sug">50.00 L</span></td></tr>
+            <tr><td><strong>NPR 02</strong></td><td>Chevrolet NPR</td><td>A21AM9G</td><td>0</td><td><span class="badge-liters">0.00 L</span></td><td><span class="badge-sug">50.00 L</span></td></tr>
+            <tr><td><strong>Fuso 03</strong></td><td>Mitsubishi Fuso Canter FE85</td><td>A37AJ01</td><td>0</td><td><span class="badge-liters">0.00 L</span></td><td><span class="badge-sug">50.00 L</span></td></tr>
+            <tr><td><strong>NPR 04</strong></td><td>Chevrolet NPR</td><td>A15AM5G</td><td>0</td><td><span class="badge-liters">0.00 L</span></td><td><span class="badge-sug">50.00 L</span></td></tr>
+            <tr><td><strong>JAC 06</strong></td><td>JAC</td><td>A88ET1M</td><td>0</td><td><span class="badge-liters">0.00 L</span></td><td><span class="badge-sug">80.00 L</span></td></tr>
+            <tr><td><strong>JAC 07</strong></td><td>JAC</td><td>A80ET6M</td><td>0</td><td><span class="badge-liters">0.00 L</span></td><td><span class="badge-sug">80.00 L</span></td></tr>
           </tbody>
         </table>
       </div>
@@ -674,26 +686,38 @@
       grand += lVal;
     }
 
+    var fi = document.getElementById("fecha");
+    var fechaBoleta = fmtDate(fi && fi.value ? fi.value : "2026-11-30");
+
     var lines = [];
-    lines.push("CONTROL DE COMBUSTIBLE - EMPORIUM");
+    lines.push("```");
+    lines.push("========================================");
+    lines.push("    BOLETA DE COMBUSTIBLE - EMPORIUM");
+    lines.push("    Fecha: " + fechaBoleta);
+    lines.push("========================================");
     lines.push("Total surtido: " + grand.toFixed(2) + " L");
     lines.push("");
-    lines.push("SUGERIDO SEMANAL POR CAMIÓN");
 
     for (var k = 0; k < units.length; k++) {
       var u = units[k];
       var d = sum[u.id];
-      lines.push("• " + u.id + " (" + d.placa + "): " + d.lit.toFixed(2) + " L surtidos | Sugerido semanal: " + d.sugerido.toFixed(0) + " L");
+      lines.push((k + 1) + ". " + u.id + " | Placa: " + d.placa);
+      lines.push("   Surtido: " + d.lit.toFixed(2) + " L (" + d.cnt + " surt.)");
+      lines.push("   Sugerido semanal: " + d.sugerido.toFixed(2) + " L");
+      lines.push("");
     }
 
-    lines.push("");
-    lines.push("DETALLE DE SURTIDOS");
+    lines.push("========================================");
     var maxItems = Math.min(list.length, 15);
-    for (var m = 0; m < maxItems; m++) {
-      var r = list[m];
-      var obsTxt = r.observacion ? " | " + r.observacion : "";
-      lines.push((m + 1) + ". " + r.unidad + " " + (Number(r.litros) || 0).toFixed(2) + " L - " + r.chofer + " (" + fmtDate(r.fecha) + ")" + obsTxt);
+    if (maxItems > 0) {
+      lines.push("DETALLE DE SURTIDOS");
+      for (var m = 0; m < maxItems; m++) {
+        var r = list[m];
+        var obsTxt = r.observacion ? " | " + r.observacion : "";
+        lines.push((m + 1) + ". " + r.unidad + " | " + (Number(r.litros) || 0).toFixed(2) + " L | " + r.chofer + " | " + fmtDate(r.fecha) + obsTxt);
+      }
     }
+    lines.push("```");
 
     return lines.join("\n");
   }
@@ -815,13 +839,21 @@
       for (var k = 0; k < units.length; k++) {
         var u = units[k];
         var d = sum[u.id];
-        htmlS += "<tr><td><strong>" + u.id + "</strong></td><td>" + u.modelo + "</td><td>" + u.placa + "</td><td>" + d.cnt + "</td><td><span class='badge-liters'>" + d.lit.toFixed(2) + " L</span></td></tr>";
+        var sugVal = Number(u.sugerido) || 0;
+        htmlS += "<tr>" +
+          "<td><strong>" + u.id + "</strong></td>" +
+          "<td>" + u.modelo + "</td>" +
+          "<td>" + u.placa + "</td>" +
+          "<td>" + d.cnt + "</td>" +
+          "<td><span class='badge-liters'>" + d.lit.toFixed(2) + " L</span></td>" +
+          "<td><span class='badge-sug'>" + sugVal.toFixed(2) + " L</span></td>" +
+          "</tr>";
       }
       sb.innerHTML = htmlS;
     }
 
     var asc = rows.slice().sort(function(a, b) {
-      if (a.fecha !== b.fecha) return String(a.fecha).localeCompare(String(a.fecha));
+      if (a.fecha !== b.fecha) return String(a.fecha).localeCompare(String(b.fecha));
       return (a.id || 0) - (b.id || 0);
     });
     var accMap = {};
@@ -965,10 +997,15 @@
       msg("No hay registros para descargar.", true);
       return;
     }
-    var headers = ["Fecha", "Unidad", "Modelo", "Placa", "Chofer", "Litros Surtidos", "Observacion"];
+    var headers = ["Fecha", "Unidad", "Modelo", "Placa", "Chofer", "Litros Surtidos", "Sugerido Semanal", "Observacion"];
     var lines = [headers.join(";")];
+    var sugMap = {};
+    for (var s = 0; s < units.length; s++) {
+      sugMap[units[s].id] = Number(units[s].sugerido) || 0;
+    }
     for (var j = 0; j < list.length; j++) {
       var r = list[j];
+      var sugRow = sugMap[r.unidad] !== undefined ? sugMap[r.unidad] : 0;
       lines.push([
         fmtDate(r.fecha),
         r.unidad,
@@ -976,6 +1013,7 @@
         r.placa,
         '"' + String(r.chofer || "").replace(/"/g, '""') + '"',
         (Number(r.litros) || 0).toFixed(2),
+        sugRow.toFixed(2),
         '"' + String(r.observacion || "").replace(/"/g, '""') + '"'
       ].join(";"));
     }
@@ -997,7 +1035,7 @@
     var txt = buildNoteText(list);
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(txt).then(function() {
-        msg("Nota copiada al portapapeles. Ya puedes pegarla en WhatsApp.", false);
+        msg("Boleta copiada al portapapeles. Ya puedes pegarla en WhatsApp.", false);
       }, function() {
         msg("No se pudo copiar automáticamente.", true);
       });
@@ -1014,7 +1052,7 @@
     }
     var txt = buildNoteText(list);
     window.csv();
-    window.open("https://wa.me/?text=" + encodeURIComponent(txt), "_blank");
+    window.open("[https://wa.me/?text=](https://wa.me/?text=)" + encodeURIComponent(txt), "_blank");
   };
 
   window.u();
