@@ -246,6 +246,15 @@
       background: #1e293b;
     }
 
+    .btn-copy {
+      background: #0284c7;
+      color: #fff;
+    }
+
+    .btn-copy:hover {
+      background: #0369a1;
+    }
+
     .btn-danger {
       background: var(--danger);
       color: #fff;
@@ -395,7 +404,7 @@
       <h1>Control de Surtido de Combustible</h1>
       <p>Transporte Automercados Emporium &bull; Registro de Litros por Unidad</p>
     </div>
-    <div id="fechaActualBadge" style="font-size:0.85rem; background:#1e293b; padding:6px 12px; border-radius:8px;">Hoy: 27/11/2026</div>
+    <div id="fechaActualBadge" style="font-size:0.85rem; background:#1e293b; padding:6px 12px; border-radius:8px;">Hoy: 30/11/2026</div>
   </header>
 
   <div class="grid-top">
@@ -417,7 +426,7 @@
 
           <div class="form-group">
             <label for="fecha">Fecha de Surtido</label>
-            <input type="date" id="fecha" value="2026-11-27">
+            <input type="date" id="fecha" value="2026-11-30">
           </div>
 
           <div class="form-group">
@@ -522,6 +531,7 @@
       <h2 style="border:none; margin:0; padding:0;">Historial de Surtidos</h2>
       <div class="actions">
         <button type="button" id="btnWhatsApp" class="btn btn-whatsapp" onclick="window.wa()">Enviar / Compartir por WhatsApp</button>
+        <button type="button" id="btnCopiarNota" class="btn btn-copy" onclick="window.copyNote()">Copiar Nota</button>
         <button type="button" id="btnCSV" class="btn btn-secondary" onclick="window.csv()">Descargar Excel (CSV)</button>
         <button type="button" id="btnBorrarTodo" class="btn btn-danger" onclick="window.resetAll()">Borrar Todo</button>
       </div>
@@ -577,14 +587,13 @@
 
 <script>
 (function() {
-  // Ajusta "sugerido" (en litros) para cada camion segun tu criterio de despacho
   var units = [
-    { id: "NPR 01", modelo: "Chevrolet NPR", placa: "A91BF8M", sugerido: 40 },
-    { id: "NPR 02", modelo: "Chevrolet NPR", placa: "A21AM9G", sugerido: 40 },
-    { id: "Fuso 03", modelo: "Mitsubishi Fuso Canter FE85", placa: "A37AJ01", sugerido: 40 },
-    { id: "NPR 04", modelo: "Chevrolet NPR", placa: "A15AM5G", sugerido: 40 },
-    { id: "JAC 06", modelo: "JAC", placa: "A88ET1M", sugerido: 60 },
-    { id: "JAC 07", modelo: "JAC", placa: "A80ET6M", sugerido: 60 }
+    { id: "NPR 01", modelo: "Chevrolet NPR", placa: "A91BF8M", sugerido: 50 },
+    { id: "NPR 02", modelo: "Chevrolet NPR", placa: "A21AM9G", sugerido: 50 },
+    { id: "Fuso 03", modelo: "Mitsubishi Fuso Canter FE85", placa: "A37AJ01", sugerido: 50 },
+    { id: "NPR 04", modelo: "Chevrolet NPR", placa: "A15AM5G", sugerido: 50 },
+    { id: "JAC 06", modelo: "JAC", placa: "A88ET1M", sugerido: 80 },
+    { id: "JAC 07", modelo: "JAC", placa: "A80ET6M", sugerido: 80 }
   ];
 
   var skey = "emp_fuel_v16";
@@ -609,7 +618,7 @@
   }
 
   function fmtDate(s) {
-    if (!s) return "27/11/2026";
+    if (!s) return "30/11/2026";
     var a = String(s).split("-");
     return a.length === 3 ? (a[2] + "/" + a[1] + "/" + a[0]) : s;
   }
@@ -635,6 +644,58 @@
         if (b.fecha !== a.fecha) return String(b.fecha).localeCompare(String(a.fecha));
         return (b.id || 0) - (a.id || 0);
       });
+  }
+
+  function buildNoteText(list) {
+    var sum = {};
+    for (var i = 0; i < units.length; i++) {
+      sum[units[i].id] = {
+        placa: units[i].placa,
+        sugerido: Number(units[i].sugerido) || 0,
+        cnt: 0,
+        lit: 0
+      };
+    }
+
+    var grand = 0;
+    for (var j = 0; j < list.length; j++) {
+      var x = list[j];
+      if (!sum[x.unidad]) {
+        sum[x.unidad] = {
+          placa: x.placa || "",
+          sugerido: 0,
+          cnt: 0,
+          lit: 0
+        };
+      }
+      var lVal = Number(x.litros) || 0;
+      sum[x.unidad].cnt += 1;
+      sum[x.unidad].lit += lVal;
+      grand += lVal;
+    }
+
+    var lines = [];
+    lines.push("CONTROL DE COMBUSTIBLE - EMPORIUM");
+    lines.push("Total surtido: " + grand.toFixed(2) + " L");
+    lines.push("");
+    lines.push("SUGERIDO SEMANAL POR CAMIÓN");
+
+    for (var k = 0; k < units.length; k++) {
+      var u = units[k];
+      var d = sum[u.id];
+      lines.push("• " + u.id + " (" + d.placa + "): " + d.lit.toFixed(2) + " L surtidos | Sugerido semanal: " + d.sugerido.toFixed(0) + " L");
+    }
+
+    lines.push("");
+    lines.push("DETALLE DE SURTIDOS");
+    var maxItems = Math.min(list.length, 15);
+    for (var m = 0; m < maxItems; m++) {
+      var r = list[m];
+      var obsTxt = r.observacion ? " | " + r.observacion : "";
+      lines.push((m + 1) + ". " + r.unidad + " " + (Number(r.litros) || 0).toFixed(2) + " L - " + r.chofer + " (" + fmtDate(r.fecha) + ")" + obsTxt);
+    }
+
+    return lines.join("\n");
   }
 
   window.u = function() {
@@ -760,7 +821,7 @@
     }
 
     var asc = rows.slice().sort(function(a, b) {
-      if (a.fecha !== b.fecha) return String(a.fecha).localeCompare(String(b.fecha));
+      if (a.fecha !== b.fecha) return String(a.fecha).localeCompare(String(a.fecha));
       return (a.id || 0) - (b.id || 0);
     });
     var accMap = {};
@@ -844,7 +905,7 @@
     }
 
     var chofer = (cs && cs.value) ? cs.value : "Sin asignar";
-    var fecha = (fi && fi.value) ? fi.value : "2026-11-27";
+    var fecha = (fi && fi.value) ? fi.value : "2026-11-30";
     var obs = oi ? String(oi.value || "").trim() : "";
     var nowId = Date.now() + Math.floor(Math.random() * 900);
 
@@ -927,74 +988,33 @@
     document.body.removeChild(a);
   };
 
+  window.copyNote = function() {
+    var list = filtered();
+    if (list.length === 0) {
+      msg("No hay registros para copiar.", true);
+      return;
+    }
+    var txt = buildNoteText(list);
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(function() {
+        msg("Nota copiada al portapapeles. Ya puedes pegarla en WhatsApp.", false);
+      }, function() {
+        msg("No se pudo copiar automáticamente.", true);
+      });
+    } else {
+      msg("Copia el texto desde la ventana de WhatsApp.", true);
+    }
+  };
+
   window.wa = function() {
     var list = filtered();
     if (list.length === 0) {
       msg("No hay registros para compartir por WhatsApp.", true);
       return;
     }
-
-    var sum = {};
-    for (var i = 0; i < units.length; i++) {
-      sum[units[i].id] = {
-        modelo: units[i].modelo,
-        placa: units[i].placa,
-        sugerido: Number(units[i].sugerido) || 0,
-        cnt: 0,
-        lit: 0
-      };
-    }
-
-    var grand = 0;
-    for (var j = 0; j < list.length; j++) {
-      var x = list[j];
-      if (!sum[x.unidad]) {
-        sum[x.unidad] = {
-          modelo: x.modelo || "",
-          placa: x.placa || "",
-          sugerido: 0,
-          cnt: 0,
-          lit: 0
-        };
-      }
-      var lVal = Number(x.litros) || 0;
-      sum[x.unidad].cnt += 1;
-      sum[x.unidad].lit += lVal;
-      grand += lVal;
-    }
-
-    var sep = "━━━━━━━━━━━━━━━━━━";
-    var txt = "⛽ *LITROS ACUMULADOS POR CAMIÓN*\n";
-    txt += "*Transporte Automercados Emporium*\n";
-    txt += sep + "\n";
-    txt += "📊 *Total General Surtido:* *" + grand.toFixed(2) + " L*\n\n";
-
-    for (var k = 0; k < units.length; k++) {
-      var u = units[k];
-      var d = sum[u.id];
-      var dif = d.sugerido - d.lit;
-      var estadoSug = dif > 0
-        ? "Falta: *" + dif.toFixed(2) + " L*"
-        : (dif < 0 ? "Exceso: *+" + Math.abs(dif).toFixed(2) + " L*" : "Completo");
-
-      txt += "🚛 *" + u.id + "* | " + u.modelo + " (" + u.placa + ")\n";
-      txt += "• Surtidos: *" + d.cnt + "*  |  Total: *" + d.lit.toFixed(2) + " L*\n";
-      txt += "• Sugerido: *" + d.sugerido.toFixed(2) + " L* (" + estadoSug + ")\n\n";
-    }
-
-    txt += sep + "\n";
-    txt += "📝 *ÚLTIMOS SURTIDOS:*\n\n";
-    var maxItems = Math.min(list.length, 15);
-    for (var m = 0; m < maxItems; m++) {
-      var r = list[m];
-      txt += (m + 1) + ". *" + r.unidad + "* (" + r.placa + ") - *" + (Number(r.litros) || 0).toFixed(2) + " L*\n";
-      txt += "   📅 " + fmtDate(r.fecha) + " | 👤 " + r.chofer;
-      if (r.observacion) txt += " | 📍 " + r.observacion;
-      txt += "\n";
-    }
-
+    var txt = buildNoteText(list);
     window.csv();
-    window.open("https://wa.me/?text=" + encodeURIComponent(txt.trim()), "_blank");
+    window.open("https://wa.me/?text=" + encodeURIComponent(txt), "_blank");
   };
 
   window.u();
