@@ -690,36 +690,55 @@
     var fechaBoleta = fmtDate(fi && fi.value ? fi.value : "2026-11-30");
 
     var lines = [];
-    lines.push("```");
-    lines.push("========================================");
-    lines.push("    BOLETA DE COMBUSTIBLE - EMPORIUM");
-    lines.push("    Fecha: " + fechaBoleta);
-    lines.push("========================================");
+    lines.push("BOLETA DE COMBUSTIBLE - EMPORIUM");
+    lines.push("Fecha: " + fechaBoleta);
     lines.push("Total surtido: " + grand.toFixed(2) + " L");
     lines.push("");
 
     for (var k = 0; k < units.length; k++) {
       var u = units[k];
       var d = sum[u.id];
-      lines.push((k + 1) + ". " + u.id + " | Placa: " + d.placa);
-      lines.push("   Surtido: " + d.lit.toFixed(2) + " L (" + d.cnt + " surt.)");
-      lines.push("   Sugerido semanal: " + d.sugerido.toFixed(2) + " L");
+      lines.push((k + 1) + ". " + u.id + " (" + d.placa + ")");
+      lines.push("Surtido: " + d.lit.toFixed(2) + " L (" + d.cnt + " surt.)");
+      lines.push("Sugerido semanal: " + d.sugerido.toFixed(2) + " L");
       lines.push("");
     }
 
-    lines.push("========================================");
     var maxItems = Math.min(list.length, 15);
     if (maxItems > 0) {
       lines.push("DETALLE DE SURTIDOS");
       for (var m = 0; m < maxItems; m++) {
         var r = list[m];
         var obsTxt = r.observacion ? " | " + r.observacion : "";
-        lines.push((m + 1) + ". " + r.unidad + " | " + (Number(r.litros) || 0).toFixed(2) + " L | " + r.chofer + " | " + fmtDate(r.fecha) + obsTxt);
+        lines.push((m + 1) + ". " + r.unidad + " " + (Number(r.litros) || 0).toFixed(2) + " L - " + r.chofer + " (" + fmtDate(r.fecha) + ")" + obsTxt);
       }
     }
-    lines.push("```");
 
-    return lines.join("\n");
+    return lines.join("\n").trim();
+  }
+
+  function copyTextFallback(txt, onDone) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(function() {
+        onDone(true);
+      }, function() {
+        onDone(false);
+      });
+      return;
+    }
+    try {
+      var ta = document.createElement("textarea");
+      ta.value = txt;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      onDone(ok);
+    } catch (e) {
+      onDone(false);
+    }
   }
 
   window.u = function() {
@@ -1033,15 +1052,13 @@
       return;
     }
     var txt = buildNoteText(list);
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(txt).then(function() {
-        msg("Boleta copiada al portapapeles. Ya puedes pegarla en WhatsApp.", false);
-      }, function() {
-        msg("No se pudo copiar automáticamente.", true);
-      });
-    } else {
-      msg("Copia el texto desde la ventana de WhatsApp.", true);
-    }
+    copyTextFallback(txt, function(ok) {
+      if (ok) {
+        msg("Boleta copiada al portapapeles. Pégala directamente en WhatsApp.", false);
+      } else {
+        msg("No se pudo copiar automáticamente en este navegador.", true);
+      }
+    });
   };
 
   window.wa = function() {
@@ -1051,8 +1068,13 @@
       return;
     }
     var txt = buildNoteText(list);
-    window.csv();
-    window.open("[https://wa.me/?text=](https://wa.me/?text=)" + encodeURIComponent(txt), "_blank");
+    copyTextFallback(txt, function() {});
+    var safeUrl = "[https://api.whatsapp.com/send?text=](https://api.whatsapp.com/send?text=)" + encodeURIComponent(txt);
+    if (safeUrl.length > 1800) {
+      msg("Boleta copiada al portapapeles. Ábrela en WhatsApp y pega el texto.", false);
+      return;
+    }
+    window.open(safeUrl, "_blank", "noopener,noreferrer");
   };
 
   window.u();
