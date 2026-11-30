@@ -32,7 +32,7 @@
     }
 
     .container {
-      max-width: 1120px;
+      max-width: 1160px;
       margin: 0 auto;
     }
 
@@ -609,13 +609,15 @@
     { id: "JAC 07", modelo: "JAC", placa: "A80ET6M", sugerido: 80 }
   ];
 
-  var skey = "emp_fuel_v16";
+  var skey = "emp_fuel_v17";
   var rows = [];
   var fUrl = "";
   var fName = "";
+  var currentFiltered = [];
 
   try {
     var raw = localStorage.getItem(skey);
+    if (!raw) raw = localStorage.getItem("emp_fuel_v16");
     if (raw) {
       var p = JSON.parse(raw);
       if (Array.isArray(p)) rows = p;
@@ -846,6 +848,256 @@
 
   window.r = function() {
     var list = filtered();
+    currentFiltered = list;
+
     var sum = {};
     for (var i = 0; i < units.length; i++) {
-      sum[units
+      sum[units[i].id] = { cnt: 0, lit: 0 };
+    }
+    var grand = 0;
+    for (var j = 0; j < list.length; j++) {
+      var x = list[j];
+      if (!sum[x.unidad]) sum[x.unidad] = { cnt: 0, lit: 0 };
+      sum[x.unidad].cnt += 1;
+      sum[x.unidad].lit += Number(x.litros) || 0;
+      grand += Number(x.litros) || 0;
+    }
+
+    var gt = document.getElementById("totalGeneralLitros");
+    if (gt) gt.textContent = grand.toFixed(2) + " L";
+
+    var sb = document.getElementById("summaryBody");
+    if (sb) {
+      var htmlS = "";
+      for (var k = 0; k < units.length; k++) {
+        var u = units[k];
+        var d = sum[u.id];
+        var sugVal = Number(u.sugerido) || 0;
+        htmlS += "<tr>" +
+          "<td><strong>" + u.id + "</strong></td>" +
+          "<td>" + u.modelo + "</td>" +
+          "<td>" + u.placa + "</td>" +
+          "<td>" + d.cnt + "</td>" +
+          "<td><span class='badge-liters'>" + d.lit.toFixed(2) + " L</span></td>" +
+          "<td><span class='badge-sug'>" + sugVal.toFixed(2) + " L</span></td>" +
+          "</tr>";
+      }
+      sb.innerHTML = htmlS;
+    }
+
+    var asc = rows.slice().sort(function(a, b) {
+      if (a.fecha !== b.fecha) return String(a.fecha).localeCompare(String(b.fecha));
+      return (a.id || 0) - (b.id || 0);
+    });
+    var accMap = {};
+    var run = {};
+    for (var m = 0; m < asc.length; m++) {
+      var c = asc[m];
+      run[c.unidad] = (run[c.unidad] || 0) + (Number(c.litros) || 0);
+      accMap[c.id] = run[c.unidad];
+    }
+
+    var hb = document.getElementById("historyBody");
+    if (!hb) return;
+
+    if (list.length === 0) {
+      hb.innerHTML = "<tr><td colspan='11' class='empty-msg'>No hay registros de combustible para mostrar.</td></tr>";
+      return;
+    }
+
+    var htmlH = "";
+    for (var n = 0; n < list.length; n++) {
+      var it = list[n];
+      var lv = Number(it.litros) || 0;
+      var av = accMap[it.id] !== undefined ? accMap[it.id] : lv;
+      var sugRow = getSugerido(it.unidad);
+      var fCell = it.foto ? "<button type='button' class='btn btn-photo-sm' data-op='foto' data-i='" + n + "'>Ver Foto</button>" : "-";
+      htmlH += "<tr>" +
+        "<td>" + fmtDate(it.fecha) + "</td>" +
+        "<td><strong>" + it.unidad + "</strong></td>" +
+        "<td>" + it.modelo + "</td>" +
+        "<td>" + it.placa + "</td>" +
+        "<td>" + it.chofer + "</td>" +
+        "<td><strong>" + lv.toFixed(2) + " L</strong></td>" +
+        "<td><span class='badge-liters'>" + av.toFixed(2) + " L</span></td>" +
+        "<td><span class='badge-sug'>" + sugRow.toFixed(2) + " L</span></td>" +
+        "<td>" + fCell + "</td>" +
+        "<td>" + (it.observacion || "-") + "</td>" +
+        "<td><button type='button' class='btn btn-danger-sm' data-op='del' data-id='" + it.id + "'>Borrar</button></td>" +
+        "</tr>";
+    }
+    hb.innerHTML = htmlH;
+  };
+
+  var hbEl = document.getElementById("historyBody");
+  if (hbEl) {
+    hbEl.addEventListener("click", function(ev) {
+      var target = ev.target;
+      if (!target || target.tagName !== "BUTTON") return;
+      var op = target.getAttribute("data-op");
+      if (op === "del") {
+        var did = Number(target.getAttribute("data-id"));
+        rows = rows.filter(function(z) { return Number(z.id) !== did; });
+        saveLocal();
+        window.r();
+        msg("Registro eliminado.", false);
+      } else if (op === "foto") {
+        var idx = Number(target.getAttribute("data-i"));
+        if (currentFiltered[idx] && currentFiltered[idx].foto) {
+          window.m(currentFiltered[idx].foto);
+        }
+      }
+    });
+  }
+
+  window.g = function() {
+    var us = document.getElementById("unidad");
+    var fi = document.getElementById("fecha");
+    var mi = document.getElementById("modelo");
+    var ps = document.getElementById("placa");
+    var cs = document.getElementById("chofer");
+    var li = document.getElementById("litros");
+    var oi = document.getElementById("observacion");
+
+    var rawL = li ? String(li.value || "").trim().replace(",", ".") : "";
+    var valL = parseFloat(rawL);
+    if (isNaN(valL) || valL <= 0) {
+      msg("Escribe los litros surtidos (ej. 40) antes de guardar.", true);
+      return;
+    }
+
+    var uid = us ? us.value : "NPR 01";
+    var uobj = { id: uid, modelo: mi ? mi.value : "Chevrolet NPR", placa: ps ? ps.value : "A91BF8M" };
+    for (var i = 0; i < units.length; i++) {
+      if (units[i].id === uid) {
+        uobj = units[i];
+        break;
+      }
+    }
+
+    var chofer = (cs && cs.value) ? cs.value : "Sin asignar";
+    var fecha = (fi && fi.value) ? fi.value : "2026-11-30";
+    var obs = oi ? String(oi.value || "").trim() : "";
+    var nowId = Date.now() + Math.floor(Math.random() * 900);
+
+    rows.push({
+      id: nowId,
+      fecha: fecha,
+      unidad: uobj.id,
+      modelo: uobj.modelo,
+      placa: uobj.placa,
+      chofer: chofer,
+      litros: valL,
+      observacion: obs,
+      foto: fUrl || "",
+      fotoNombre: fUrl ? (uobj.id.replace(/\s+/g, "_") + "_" + nowId + ".jpg") : ""
+    });
+
+    var ok = saveLocal();
+    if (li) li.value = "";
+    if (oi) oi.value = "";
+    window.qf();
+    window.r();
+    if (ok) {
+      msg("Guardado: " + valL.toFixed(2) + " L en " + uobj.id + " (" + chofer + ").", false);
+    } else {
+      msg("Guardado en memoria (" + valL.toFixed(2) + " L), pero el navegador lleno o bloqueo el almacenamiento.", true);
+    }
+  };
+
+  window.clr = function() {
+    var fu = document.getElementById("filtroUnidad");
+    var fm = document.getElementById("filtroMes");
+    if (fu) fu.value = "ALL";
+    if (fm) fm.value = "";
+    window.r();
+  };
+
+  window.resetAll = function() {
+    if (rows.length === 0) {
+      msg("No hay registros para borrar.", true);
+      return;
+    }
+    if (!confirm("¿Seguro que deseas borrar TODOS los registros de combustible y reiniciar los acumulados a 0.00 L?")) {
+      return;
+    }
+    rows = [];
+    try {
+      localStorage.removeItem(skey);
+      localStorage.removeItem("emp_fuel_v16");
+    } catch (e) {}
+    window.qf();
+    window.r();
+    msg("Historial borrado por completo. Todo listo para comenzar desde cero.", false);
+  };
+
+  window.csv = function() {
+    var list = filtered();
+    if (list.length === 0) {
+      msg("No hay registros para descargar.", true);
+      return;
+    }
+    var headers = ["Fecha", "Unidad", "Modelo", "Placa", "Chofer", "Litros Surtidos", "Sugerido Semanal", "Observacion"];
+    var lines = [headers.join(";")];
+    for (var j = 0; j < list.length; j++) {
+      var r = list[j];
+      var sugRow = getSugerido(r.unidad);
+      lines.push([
+        fmtDate(r.fecha),
+        r.unidad,
+        '"' + String(r.modelo || "").replace(/"/g, '""') + '"',
+        r.placa,
+        '"' + String(r.chofer || "").replace(/"/g, '""') + '"',
+        (Number(r.litros) || 0).toFixed(2),
+        sugRow.toFixed(2),
+        '"' + String(r.observacion || "").replace(/"/g, '""') + '"'
+      ].join(";"));
+    }
+    var blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "Control_Combustible_Emporium.csv";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  };
+
+  window.copyNote = function() {
+    var list = filtered();
+    if (list.length === 0) {
+      msg("No hay registros para copiar.", true);
+      return;
+    }
+    var txt = buildNoteText(list);
+    copyTextFallback(txt, function(ok) {
+      if (ok) {
+        msg("Reporte copiado al portapapeles. Pégalo directamente en WhatsApp.", false);
+      } else {
+        msg("No se pudo copiar automáticamente en este navegador.", true);
+      }
+    });
+  };
+
+  window.wa = function() {
+    var list = filtered();
+    if (list.length === 0) {
+      msg("No hay registros para compartir por WhatsApp.", true);
+      return;
+    }
+    var txt = buildNoteText(list);
+    copyTextFallback(txt, function() {});
+    var safeUrl = "https://api.whatsapp.com/send?text=" + encodeURIComponent(txt);
+    if (safeUrl.length > 1800) {
+      msg("Reporte copiado al portapapeles. Ábrelo en WhatsApp y pega el texto.", false);
+      return;
+    }
+    window.open(safeUrl, "_blank", "noopener,noreferrer");
+  };
+
+  window.u();
+  window.r();
+})();
+</script>
+
+</body>
+</html>
