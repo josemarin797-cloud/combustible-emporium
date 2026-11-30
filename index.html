@@ -387,6 +387,7 @@
       font-weight: 600;
       color: #15803d;
       min-height: 20px;
+      word-break: break-word;
     }
 
     .modal-bg {
@@ -572,4 +573,174 @@
         <option value="JAC 07">JAC 07 - JAC (A80ET6M)</option>
       </select>
       <input type="month" id="filtroMes" title="Filtrar por mes" onchange="window.r()">
-      <button type="button" id="btnLimpiarFiltros" class="btn" style="background:#e2e8f
+      <button type="button" id="btnLimpiarFiltros" class="btn" style="background:#e2e8f0; color:#334155; padding:9px 12px;" onclick="window.clr()">Ver Todo</button>
+    </div>
+
+    <div class="table-responsive">
+      <table class="history-table">
+        <thead>
+          <tr>
+            <th>Fecha</th>
+            <th>Unidad</th>
+            <th>Modelo</th>
+            <th>Placa</th>
+            <th>Chofer</th>
+            <th>Litros Surtidos</th>
+            <th>Acumulado Unidad</th>
+            <th>Sugerido</th>
+            <th>Foto</th>
+            <th>Observacion</th>
+            <th>Accion</th>
+          </tr>
+        </thead>
+        <tbody id="historyBody">
+          <tr><td colspan="11" class="empty-msg">No hay registros de combustible para mostrar.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div id="modalFoto" class="modal-bg" onclick="window.mc()">
+  <div class="modal-card" onclick="event.stopPropagation()">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <strong>Comprobante de Combustible</strong>
+      <button type="button" class="btn btn-danger-sm" onclick="window.mc()">Cerrar</button>
+    </div>
+    <img id="modalFotoImg" src="" alt="Foto comprobante">
+  </div>
+</div>
+
+<script>
+(function() {
+  var units = [
+    { id: "NPR 01", modelo: "Chevrolet NPR", placa: "A91BF8M", sugerido: 50 },
+    { id: "NPR 02", modelo: "Chevrolet NPR", placa: "A21AM9G", sugerido: 50 },
+    { id: "Fuso 03", modelo: "Mitsubishi Fuso Canter FE85", placa: "A37AJ01", sugerido: 50 },
+    { id: "NPR 04", modelo: "Chevrolet NPR", placa: "A15AM5G", sugerido: 50 },
+    { id: "JAC 06", modelo: "JAC", placa: "A88ET1M", sugerido: 80 },
+    { id: "JAC 07", modelo: "JAC", placa: "A80ET6M", sugerido: 80 }
+  ];
+
+  var skey = "emp_fuel_records";
+  var legacyKeys = ["emp_fuel_v18", "emp_fuel_v17", "emp_fuel_v16", "emp_fuel_v15"];
+  var rows = [];
+  var memBackup = [];
+  var fUrl = "";
+  var fName = "";
+  var currentFiltered = [];
+  var lastStorageError = "";
+
+  function parseRowsSafe(raw) {
+    if (!raw) return [];
+    try {
+      var p = JSON.parse(raw);
+      return Array.isArray(p) ? p : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function loadRowsSafe() {
+    try {
+      var mainData = parseRowsSafe(localStorage.getItem(skey));
+      if (mainData.length > 0) return mainData;
+      for (var i = 0; i < legacyKeys.length; i++) {
+        var oldData = parseRowsSafe(localStorage.getItem(legacyKeys[i]));
+        if (oldData.length > 0) {
+          try {
+            localStorage.setItem(skey, JSON.stringify(oldData));
+          } catch (e2) {}
+          return oldData;
+        }
+      }
+      return mainData;
+    } catch (e) {
+      lastStorageError = e && e.message ? e.message : "Error de lectura";
+      return memBackup.slice();
+    }
+  }
+
+  rows = loadRowsSafe();
+  memBackup = rows.slice();
+
+  function getSugerido(unidadId) {
+    for (var i = 0; i < units.length; i++) {
+      if (units[i].id === unidadId) return Number(units[i].sugerido) || 0;
+    }
+    return 0;
+  }
+
+  function msg(t, bad) {
+    var el = document.getElementById("statusMsg");
+    if (el) {
+      el.textContent = t;
+      el.style.color = bad ? "#dc2626" : "#15803d";
+    }
+  }
+
+  function fmtDate(s) {
+    if (!s) return "-";
+    var a = String(s).split("-");
+    return a.length === 3 ? (a[2] + "/" + a[1] + "/" + a[0]) : s;
+  }
+
+  function saveLocal() {
+    lastStorageError = "";
+    memBackup = rows.slice();
+    try {
+      var serialized = JSON.stringify(rows);
+      localStorage.setItem(skey, serialized);
+      var check = localStorage.getItem(skey);
+      return Boolean(check && check.length > 2);
+    } catch (e) {
+      lastStorageError = e && e.message ? e.message : "Storage bloqueado";
+      return false;
+    }
+  }
+
+  function filtered() {
+    var fu = document.getElementById("filtroUnidad");
+    var fm = document.getElementById("filtroMes");
+    var u = fu ? fu.value : "ALL";
+    var m = fm ? fm.value : "";
+    return rows
+      .filter(function(x) { return u === "ALL" || x.unidad === u; })
+      .filter(function(x) { return !m || String(x.fecha).indexOf(m) === 0; })
+      .sort(function(a, b) {
+        if (b.fecha !== a.fecha) return String(b.fecha).localeCompare(String(a.fecha));
+        return (b.id || 0) - (a.id || 0);
+      });
+  }
+
+  function buildNoteText(list) {
+    var sum = {};
+    for (var i = 0; i < units.length; i++) {
+      sum[units[i].id] = {
+        placa: units[i].placa,
+        sugerido: Number(units[i].sugerido) || 0,
+        cnt: 0,
+        lit: 0,
+        lastDate: ""
+      };
+    }
+
+    var grand = 0;
+    for (var j = 0; j < list.length; j++) {
+      var x = list[j];
+      if (!sum[x.unidad]) {
+        sum[x.unidad] = {
+          placa: x.placa || "",
+          sugerido: getSugerido(x.unidad),
+          cnt: 0,
+          lit: 0,
+          lastDate: ""
+        };
+      }
+      var lVal = Number(x.litros) || 0;
+      sum[x.unidad].cnt += 1;
+      sum[x.unidad].lit += lVal;
+      if (x.fecha && (!sum[x.unidad].lastDate || String(x.fecha).localeCompare(String(sum[x.unidad].lastDate)) > 0)) {
+        sum[x.unidad].lastDate = x.fecha;
+      }
+      grand += l
