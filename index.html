@@ -932,17 +932,55 @@
       msg("No hay registros para compartir por WhatsApp.", true);
       return;
     }
+
     var tot = 0;
+    var porUnidad = {};
     for (var i = 0; i < list.length; i++) {
-      tot += Number(list[i].litros) || 0;
+      var lit = Number(list[i].litros) || 0;
+      tot += lit;
+      var uid = list[i].unidad;
+      if (!porUnidad[uid]) {
+        porUnidad[uid] = { placa: list[i].placa || "", lit: 0 };
+      }
+      porUnidad[uid].lit += lit;
     }
-    var txt = "*REPORTE DE COMBUSTIBLE - TRANSPORTE EMPORIUM*\nTotal surtido: *" + tot.toFixed(2) + " L*\n";
-    for (var j = 0; j < Math.min(list.length, 15); j++) {
+
+    var line = "━━━━━━━━━━━━━━━━━━";
+    var txt = "⛽ *REPORTE DE COMBUSTIBLE*\n";
+    txt += "*Transporte Automercados Emporium*\n";
+    txt += line + "\n";
+    txt += "📊 *TOTAL GENERAL:* " + tot.toFixed(2) + " L\n";
+    txt += "📋 *REGISTROS:* " + list.length + "\n\n";
+
+    txt += "🚛 *ACUMULADO POR UNIDAD:*\n";
+    for (var uKey in porUnidad) {
+      if (Object.prototype.hasOwnProperty.call(porUnidad, uKey)) {
+        txt += "• *" + uKey + "* (" + porUnidad[uKey].placa + "): *" + porUnidad[uKey].lit.toFixed(2) + " L*\n";
+      }
+    }
+
+    txt += "\n" + line + "\n";
+    txt += "📝 *DETALLE DE SURTIDOS:*\n\n";
+
+    var maxItems = Math.min(list.length, 20);
+    for (var j = 0; j < maxItems; j++) {
       var r = list[j];
-      txt += "\n• " + fmtDate(r.fecha) + " | *" + r.unidad + "* (" + r.placa + ") - " + r.chofer + ": *" + (Number(r.litros) || 0).toFixed(2) + " L*";
+      txt += "*" + (j + 1) + ". " + r.unidad + "* (" + r.placa + ")\n";
+      txt += "📅 Fecha: " + fmtDate(r.fecha) + "\n";
+      txt += "👤 Chofer: " + r.chofer + "\n";
+      txt += "⛽ Litros: *" + (Number(r.litros) || 0).toFixed(2) + " L*\n";
+      if (r.observacion) {
+        txt += "📍 Obs: " + r.observacion + "\n";
+      }
+      txt += "\n";
     }
+
+    if (list.length > 20) {
+      txt += "_...y " + (list.length - 20) + " registros más en el archivo CSV._\n";
+    }
+
     window.csv();
-    window.open("https://wa.me/?text=" + encodeURIComponent(txt), "_blank");
+    window.open("https://wa.me/?text=" + encodeURIComponent(txt.trim()), "_blank");
   };
 
   window.u();
