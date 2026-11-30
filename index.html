@@ -165,10 +165,6 @@
       cursor: pointer;
     }
 
-    .btn-photo-cam:hover {
-      background: #1e293b;
-    }
-
     .btn-photo-gal {
       background: #e2e8f0;
       color: #0f172a;
@@ -178,10 +174,6 @@
       font-weight: 600;
       border: 1px solid #cbd5e1;
       cursor: pointer;
-    }
-
-    .btn-photo-gal:hover {
-      background: #cbd5e1;
     }
 
     .preview-wrap {
@@ -214,7 +206,6 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      transition: background 0.15s;
     }
 
     .btn-primary {
@@ -224,17 +215,9 @@
       margin-top: 8px;
     }
 
-    .btn-primary:hover {
-      background: var(--accent-hover);
-    }
-
     .btn-whatsapp {
       background: var(--whatsapp);
       color: #fff;
-    }
-
-    .btn-whatsapp:hover {
-      background: var(--whatsapp-hover);
     }
 
     .btn-secondary {
@@ -242,26 +225,14 @@
       color: #fff;
     }
 
-    .btn-secondary:hover {
-      background: #1e293b;
-    }
-
     .btn-copy {
       background: #0284c7;
       color: #fff;
     }
 
-    .btn-copy:hover {
-      background: #0369a1;
-    }
-
     .btn-danger {
       background: var(--danger);
       color: #fff;
-    }
-
-    .btn-danger:hover {
-      background: #b91c1c;
     }
 
     .btn-danger-sm {
@@ -270,10 +241,6 @@
       padding: 5px 9px;
       font-size: 0.8rem;
       border-radius: 6px;
-    }
-
-    .btn-danger-sm:hover {
-      background: #fecaca;
     }
 
     .btn-photo-sm {
@@ -345,17 +312,11 @@
       margin-bottom: 14px;
     }
 
-    .filters {
+    .filters, .actions {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
       align-items: center;
-    }
-
-    .actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
     }
 
     .table-responsive {
@@ -407,7 +368,6 @@
       max-width: 640px;
       width: 100%;
       padding: 16px;
-      box-shadow: 0 20px 25px -5px rgba(0,0,0,0.3);
     }
 
     .modal-card img {
@@ -427,94 +387,92 @@
       <h1>Control de Surtido de Combustible</h1>
       <p>Transporte Automercados Emporium &bull; Registro de Litros por Unidad</p>
     </div>
-    <div id="fechaActualBadge" style="font-size:0.85rem; background:#1e293b; padding:6px 12px; border-radius:8px;">Hoy: 30/11/2026</div>
+    <div id="fechaActualBadge" style="font-size:0.85rem; background:#1e293b; padding:6px 12px; border-radius:8px;">JS no cargo</div>
   </header>
 
   <div class="grid-top">
     <div class="card">
       <h2>Registrar Surtido</h2>
-      <div id="fuelForm">
-        <div class="form-grid">
-          <div class="form-group">
-            <label for="unidad">Unidad / Camion</label>
-            <select id="unidad" onchange="window.u()">
-              <option value="NPR 01">NPR 01 - Chevrolet NPR (A91BF8M)</option>
-              <option value="NPR 02">NPR 02 - Chevrolet NPR (A21AM9G)</option>
-              <option value="Fuso 03">Fuso 03 - Mitsubishi Fuso Canter (A37AJ01)</option>
-              <option value="NPR 04">NPR 04 - Chevrolet NPR (A15AM5G)</option>
-              <option value="JAC 06">JAC 06 - JAC (A88ET1M)</option>
-              <option value="JAC 07">JAC 07 - JAC (A80ET6M)</option>
-            </select>
-          </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="unidad">Unidad / Camion</label>
+          <select id="unidad" onchange="window.u()">
+            <option value="NPR 01">NPR 01 - Chevrolet NPR (A91BF8M)</option>
+            <option value="NPR 02">NPR 02 - Chevrolet NPR (A21AM9G)</option>
+            <option value="Fuso 03">Fuso 03 - Mitsubishi Fuso Canter (A37AJ01)</option>
+            <option value="NPR 04">NPR 04 - Chevrolet NPR (A15AM5G)</option>
+            <option value="JAC 06">JAC 06 - JAC (A88ET1M)</option>
+            <option value="JAC 07">JAC 07 - JAC (A80ET6M)</option>
+          </select>
+        </div>
 
-          <div class="form-group">
-            <label for="fecha">Fecha de Surtido</label>
-            <input type="date" id="fecha" value="2026-11-30">
-          </div>
+        <div class="form-group">
+          <label for="fecha">Fecha de Surtido</label>
+          <input type="date" id="fecha" value="2026-11-30">
+        </div>
 
-          <div class="form-group">
-            <label for="modelo">Modelo de Camion</label>
-            <input type="text" id="modelo" value="Chevrolet NPR" readonly>
-          </div>
+        <div class="form-group">
+          <label for="modelo">Modelo de Camion</label>
+          <input type="text" id="modelo" value="Chevrolet NPR" readonly>
+        </div>
 
-          <div class="form-group">
-            <label for="placa">Placa</label>
-            <select id="placa" onchange="window.p()">
-              <option value="A91BF8M">A91BF8M</option>
-              <option value="A21AM9G">A21AM9G</option>
-              <option value="A37AJ01">A37AJ01</option>
-              <option value="A15AM5G">A15AM5G</option>
-              <option value="A88ET1M">A88ET1M</option>
-              <option value="A80ET6M">A80ET6M</option>
-            </select>
-          </div>
+        <div class="form-group">
+          <label for="placa">Placa</label>
+          <select id="placa" onchange="window.p()">
+            <option value="A91BF8M">A91BF8M</option>
+            <option value="A21AM9G">A21AM9G</option>
+            <option value="A37AJ01">A37AJ01</option>
+            <option value="A15AM5G">A15AM5G</option>
+            <option value="A88ET1M">A88ET1M</option>
+            <option value="A80ET6M">A80ET6M</option>
+          </select>
+        </div>
 
-          <div class="form-group">
-            <label for="chofer">Chofer</label>
-            <select id="chofer">
-              <option value="">-- Seleccionar Chofer --</option>
-              <option value="Daniel Subero">Daniel Subero</option>
-              <option value="Richard Hernandez">Richard Hernandez</option>
-              <option value="Darwin Serrano">Darwin Serrano</option>
-              <option value="Jackson Hernandez">Jackson Hernandez</option>
-              <option value="Nestor Daniel">Nestor Daniel</option>
-              <option value="Willmer Fernandez">Willmer Fernandez</option>
-              <option value="Luis Guzman">Luis Guzman</option>
-            </select>
-          </div>
+        <div class="form-group">
+          <label for="chofer">Chofer</label>
+          <select id="chofer">
+            <option value="">-- Seleccionar Chofer --</option>
+            <option value="Daniel Subero">Daniel Subero</option>
+            <option value="Richard Hernandez">Richard Hernandez</option>
+            <option value="Darwin Serrano">Darwin Serrano</option>
+            <option value="Jackson Hernandez">Jackson Hernandez</option>
+            <option value="Nestor Daniel">Nestor Daniel</option>
+            <option value="Willmer Fernandez">Willmer Fernandez</option>
+            <option value="Luis Guzman">Luis Guzman</option>
+          </select>
+        </div>
 
-          <div class="form-group">
-            <label for="litros">Litros Surtidos (L)</label>
-            <input type="text" id="litros" inputmode="decimal" placeholder="Ej. 85.5">
-          </div>
+        <div class="form-group">
+          <label for="litros">Litros Surtidos (L)</label>
+          <input type="text" id="litros" inputmode="decimal" placeholder="Ej. 85.5">
+        </div>
 
-          <div class="form-group full">
-            <label for="observacion">Estacion / Observacion (Opcional)</label>
-            <input type="text" id="observacion" placeholder="Ej. E/S Guarenas, tanque lleno...">
-          </div>
+        <div class="form-group full">
+          <label for="observacion">Estacion / Observacion (Opcional)</label>
+          <input type="text" id="observacion" placeholder="Ej. E/S Guarenas, tanque lleno...">
+        </div>
 
-          <div class="form-group full photo-box">
-            <label>Foto de Ticket / Dispensador (Camara o Galeria)</label>
-            <input type="file" id="inputCamara" accept="image/*" capture="environment" style="display:none;" onchange="window.f(this)">
-            <input type="file" id="inputGaleria" accept="image/*" style="display:none;" onchange="window.f(this)">
-            <div class="photo-buttons">
-              <button type="button" class="btn-photo-cam" onclick="window.c()">Tomar Foto (Camara)</button>
-              <button type="button" class="btn-photo-gal" onclick="window.gal()">Abrir Galeria</button>
+        <div class="form-group full photo-box">
+          <label>Foto de Ticket / Dispensador (Camara o Galeria)</label>
+          <input type="file" id="inputCamara" accept="image/*" capture="environment" style="display:none;" onchange="window.f(this)">
+          <input type="file" id="inputGaleria" accept="image/*" style="display:none;" onchange="window.f(this)">
+          <div class="photo-buttons">
+            <button type="button" class="btn-photo-cam" onclick="window.c()">Tomar Foto (Camara)</button>
+            <button type="button" class="btn-photo-gal" onclick="window.gal()">Abrir Galeria</button>
+          </div>
+          <div id="previewWrap" class="preview-wrap">
+            <img id="previewImg" src="" alt="Vista previa" onclick="window.m(this.src)">
+            <div style="flex:1; font-size:0.82rem;">
+              <div id="previewNombre" style="font-weight:700; color:#0f172a;">Foto lista</div>
+              <div style="color:#64748b;">Toca la imagen para ampliar</div>
             </div>
-            <div id="previewWrap" class="preview-wrap">
-              <img id="previewImg" src="" alt="Vista previa" onclick="window.m(this.src)">
-              <div style="flex:1; font-size:0.82rem;">
-                <div id="previewNombre" style="font-weight:700; color:#0f172a;">Foto lista</div>
-                <div style="color:#64748b;">Toca la imagen para ampliar</div>
-              </div>
-              <button type="button" class="btn btn-danger-sm" onclick="window.qf()">Quitar</button>
-            </div>
+            <button type="button" class="btn btn-danger-sm" onclick="window.qf()">Quitar</button>
           </div>
+        </div>
 
-          <div class="form-group full">
-            <button type="button" id="btnGuardar" class="btn btn-primary" onclick="window.g()">+ Guardar Surtido</button>
-            <div id="statusMsg" class="status-msg"></div>
-          </div>
+        <div class="form-group full">
+          <button type="button" id="btnGuardar" class="btn btn-primary" onclick="window.g()">+ Guardar Surtido</button>
+          <div id="statusMsg" class="status-msg"></div>
         </div>
       </div>
     </div>
@@ -538,14 +496,7 @@
               <th>Sugerido</th>
             </tr>
           </thead>
-          <tbody id="summaryBody">
-            <tr><td><strong>NPR 01</strong></td><td>Chevrolet NPR</td><td>A91BF8M</td><td><span class="date-pill">-</span></td><td>0</td><td><span class="badge-liters">0.00 L</span></td><td><span class="badge-sug">50.00 L</span></td></tr>
-            <tr><td><strong>NPR 02</strong></td><td>Chevrolet NPR</td><td>A21AM9G</td><td><span class="date-pill">-</span></td><td>0</td><td><span class="badge-liters">0.00 L</span></td><td><span class="badge-sug">50.00 L</span></td></tr>
-            <tr><td><strong>Fuso 03</strong></td><td>Mitsubishi Fuso Canter FE85</td><td>A37AJ01</td><td><span class="date-pill">-</span></td><td>0</td><td><span class="badge-liters">0.00 L</span></td><td><span class="badge-sug">50.00 L</span></td></tr>
-            <tr><td><strong>NPR 04</strong></td><td>Chevrolet NPR</td><td>A15AM5G</td><td><span class="date-pill">-</span></td><td>0</td><td><span class="badge-liters">0.00 L</span></td><td><span class="badge-sug">50.00 L</span></td></tr>
-            <tr><td><strong>JAC 06</strong></td><td>JAC</td><td>A88ET1M</td><td><span class="date-pill">-</span></td><td>0</td><td><span class="badge-liters">0.00 L</span></td><td><span class="badge-sug">80.00 L</span></td></tr>
-            <tr><td><strong>JAC 07</strong></td><td>JAC</td><td>A80ET6M</td><td><span class="date-pill">-</span></td><td>0</td><td><span class="badge-liters">0.00 L</span></td><td><span class="badge-sug">80.00 L</span></td></tr>
-          </tbody>
+          <tbody id="summaryBody"></tbody>
         </table>
       </div>
     </div>
@@ -593,9 +544,7 @@
             <th>Accion</th>
           </tr>
         </thead>
-        <tbody id="historyBody">
-          <tr><td colspan="11" class="empty-msg">No hay registros de combustible para mostrar.</td></tr>
-        </tbody>
+        <tbody id="historyBody"></tbody>
       </table>
     </div>
   </div>
@@ -613,6 +562,9 @@
 
 <script>
 (function() {
+  var badge = document.getElementById("fechaActualBadge");
+  if (badge) badge.textContent = "Sistema listo | 30/11/2026";
+
   var units = [
     { id: "NPR 01", modelo: "Chevrolet NPR", placa: "A91BF8M", sugerido: 50 },
     { id: "NPR 02", modelo: "Chevrolet NPR", placa: "A21AM9G", sugerido: 50 },
@@ -625,13 +577,11 @@
   var skey = "emp_fuel_records";
   var legacyKeys = ["emp_fuel_v18", "emp_fuel_v17", "emp_fuel_v16", "emp_fuel_v15"];
   var rows = [];
-  var memBackup = [];
   var fUrl = "";
   var fName = "";
   var currentFiltered = [];
-  var lastStorageError = "";
 
-  function parseRowsSafe(raw) {
+  function parseSafe(raw) {
     if (!raw) return [];
     try {
       var p = JSON.parse(raw);
@@ -641,41 +591,37 @@
     }
   }
 
-  function loadRowsSafe() {
+  function loadData() {
     try {
-      var mainData = parseRowsSafe(localStorage.getItem(skey));
-      if (mainData.length > 0) return mainData;
+      var d = parseSafe(localStorage.getItem(skey));
+      if (d.length > 0) return d;
       for (var i = 0; i < legacyKeys.length; i++) {
-        var oldData = parseRowsSafe(localStorage.getItem(legacyKeys[i]));
-        if (oldData.length > 0) {
-          try {
-            localStorage.setItem(skey, JSON.stringify(oldData));
-          } catch (e2) {}
-          return oldData;
+        var old = parseSafe(localStorage.getItem(legacyKeys[i]));
+        if (old.length > 0) {
+          try { localStorage.setItem(skey, JSON.stringify(old)); } catch (e2) {}
+          return old;
         }
       }
-      return mainData;
+      return d;
     } catch (e) {
-      lastStorageError = e && e.message ? e.message : "Error de lectura";
-      return memBackup.slice();
+      return [];
     }
   }
 
-  rows = loadRowsSafe();
-  memBackup = rows.slice();
+  rows = loadData();
 
-  function getSugerido(unidadId) {
+  function getSug(uid) {
     for (var i = 0; i < units.length; i++) {
-      if (units[i].id === unidadId) return Number(units[i].sugerido) || 0;
+      if (units[i].id === uid) return Number(units[i].sugerido) || 0;
     }
     return 0;
   }
 
-  function msg(t, bad) {
+  function msg(txt, isErr) {
     var el = document.getElementById("statusMsg");
     if (el) {
-      el.textContent = t;
-      el.style.color = bad ? "#dc2626" : "#15803d";
+      el.textContent = txt;
+      el.style.color = isErr ? "#dc2626" : "#15803d";
     }
   }
 
@@ -685,21 +631,16 @@
     return a.length === 3 ? (a[2] + "/" + a[1] + "/" + a[0]) : s;
   }
 
-  function saveLocal() {
-    lastStorageError = "";
-    memBackup = rows.slice();
+  function saveData() {
     try {
-      var serialized = JSON.stringify(rows);
-      localStorage.setItem(skey, serialized);
-      var check = localStorage.getItem(skey);
-      return Boolean(check && check.length > 2);
+      localStorage.setItem(skey, JSON.stringify(rows));
+      return true;
     } catch (e) {
-      lastStorageError = e && e.message ? e.message : "Storage bloqueado";
       return false;
     }
   }
 
-  function filtered() {
+  function getFiltered() {
     var fu = document.getElementById("filtroUnidad");
     var fm = document.getElementById("filtroMes");
     var u = fu ? fu.value : "ALL";
@@ -713,34 +654,356 @@
       });
   }
 
-  function buildNoteText(list) {
+  function buildReport(list) {
     var sum = {};
     for (var i = 0; i < units.length; i++) {
-      sum[units[i].id] = {
-        placa: units[i].placa,
-        sugerido: Number(units[i].sugerido) || 0,
-        cnt: 0,
-        lit: 0,
-        lastDate: ""
-      };
+      sum[units[i].id] = { placa: units[i].placa, sugerido: Number(units[i].sugerido) || 0, cnt: 0, lit: 0, lastDate: "" };
     }
-
     var grand = 0;
     for (var j = 0; j < list.length; j++) {
       var x = list[j];
       if (!sum[x.unidad]) {
-        sum[x.unidad] = {
-          placa: x.placa || "",
-          sugerido: getSugerido(x.unidad),
-          cnt: 0,
-          lit: 0,
-          lastDate: ""
-        };
+        sum[x.unidad] = { placa: x.placa || "", sugerido: getSug(x.unidad), cnt: 0, lit: 0, lastDate: "" };
       }
-      var lVal = Number(x.litros) || 0;
+      var l = Number(x.litros) || 0;
       sum[x.unidad].cnt += 1;
-      sum[x.unidad].lit += lVal;
+      sum[x.unidad].lit += l;
       if (x.fecha && (!sum[x.unidad].lastDate || String(x.fecha).localeCompare(String(sum[x.unidad].lastDate)) > 0)) {
         sum[x.unidad].lastDate = x.fecha;
       }
-      grand += l
+      grand += l;
+    }
+
+    var fi = document.getElementById("fecha");
+    var fRep = fmtDate(fi && fi.value ? fi.value : "2026-11-30");
+
+    var lines = [
+      "CONTROL DE COMBUSTIBLE - EMPORIUM",
+      "Fecha reporte: " + fRep,
+      "Total General Surtido: " + grand.toFixed(2) + " L",
+      "",
+      "RESUMEN POR CAMION"
+    ];
+
+    for (var k = 0; k < units.length; k++) {
+      var u = units[k];
+      var d = sum[u.id];
+      lines.push((k + 1) + ". " + u.id + " (" + d.placa + ") | Fecha: " + (d.lastDate ? fmtDate(d.lastDate) : "Sin fecha"));
+      lines.push("   Surtidos: " + d.cnt + " | Total Litros: " + d.lit.toFixed(2) + " L");
+      lines.push("   Sugerido semanal: " + d.sugerido.toFixed(2) + " L");
+      lines.push("");
+    }
+
+    var maxItems = Math.min(list.length, 15);
+    if (maxItems > 0) {
+      lines.push("HISTORIAL DE SURTIDOS");
+      for (var m = 0; m < maxItems; m++) {
+        var r = list[m];
+        lines.push((m + 1) + ". " + fmtDate(r.fecha) + " | " + r.unidad + " (" + r.placa + ") | " + (Number(r.litros) || 0).toFixed(2) + " L | Sug: " + getSug(r.unidad).toFixed(2) + " L | " + r.chofer + (r.observacion ? " | " + r.observacion : ""));
+      }
+    }
+    return lines.join("\n").trim();
+  }
+
+  function copyText(txt, cb) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(function() { cb(true); }, function() { cb(false); });
+      return;
+    }
+    try {
+      var ta = document.createElement("textarea");
+      ta.value = txt;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      cb(ok);
+    } catch (e) {
+      cb(false);
+    }
+  }
+
+  window.u = function() {
+    var us = document.getElementById("unidad");
+    var mi = document.getElementById("modelo");
+    var ps = document.getElementById("placa");
+    if (!us || !mi || !ps) return;
+    for (var i = 0; i < units.length; i++) {
+      if (units[i].id === us.value) {
+        mi.value = units[i].modelo;
+        ps.value = units[i].placa;
+        break;
+      }
+    }
+  };
+
+  window.p = function() {
+    var us = document.getElementById("unidad");
+    var mi = document.getElementById("modelo");
+    var ps = document.getElementById("placa");
+    if (!us || !mi || !ps) return;
+    for (var i = 0; i < units.length; i++) {
+      if (units[i].placa === ps.value) {
+        us.value = units[i].id;
+        mi.value = units[i].modelo;
+        break;
+      }
+    }
+  };
+
+  window.c = function() { var ic = document.getElementById("inputCamara"); if (ic) ic.click(); };
+  window.gal = function() { var ig = document.getElementById("inputGaleria"); if (ig) ig.click(); };
+
+  window.qf = function() {
+    fUrl = ""; fName = "";
+    var ic = document.getElementById("inputCamara");
+    var ig = document.getElementById("inputGaleria");
+    var im = document.getElementById("previewImg");
+    var wr = document.getElementById("previewWrap");
+    if (ic) ic.value = "";
+    if (ig) ig.value = "";
+    if (im) im.src = "";
+    if (wr) wr.style.display = "none";
+  };
+
+  window.f = function(inp) {
+    if (!inp || !inp.files || !inp.files[0]) return;
+    var file = inp.files[0];
+    fName = file.name || "foto.jpg";
+    var rd = new FileReader();
+    rd.onload = function(ev) {
+      var img = new Image();
+      img.onload = function() {
+        var mw = 650;
+        var sc = img.width > mw ? (mw / img.width) : 1;
+        var cv = document.createElement("canvas");
+        cv.width = Math.round(img.width * sc);
+        cv.height = Math.round(img.height * sc);
+        cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+        fUrl = cv.toDataURL("image/jpeg", 0.55);
+        var pi = document.getElementById("previewImg");
+        var pn = document.getElementById("previewNombre");
+        var pw = document.getElementById("previewWrap");
+        if (pi) pi.src = fUrl;
+        if (pn) pn.textContent = fName;
+        if (pw) pw.style.display = "flex";
+        msg("Foto cargada.", false);
+      };
+      img.src = ev.target.result;
+    };
+    rd.readAsDataURL(file);
+  };
+
+  window.m = function(src) {
+    if (!src) return;
+    var md = document.getElementById("modalFoto");
+    var im = document.getElementById("modalFotoImg");
+    if (im) im.src = src;
+    if (md) md.style.display = "flex";
+  };
+
+  window.mc = function() {
+    var md = document.getElementById("modalFoto");
+    if (md) md.style.display = "none";
+  };
+
+  window.r = function() {
+    var list = getFiltered();
+    currentFiltered = list;
+
+    var sum = {};
+    for (var i = 0; i < units.length; i++) sum[units[i].id] = { cnt: 0, lit: 0, lastDate: "" };
+    var grand = 0;
+    for (var j = 0; j < list.length; j++) {
+      var x = list[j];
+      if (!sum[x.unidad]) sum[x.unidad] = { cnt: 0, lit: 0, lastDate: "" };
+      sum[x.unidad].cnt += 1;
+      sum[x.unidad].lit += Number(x.litros) || 0;
+      if (x.fecha && (!sum[x.unidad].lastDate || String(x.fecha).localeCompare(String(sum[x.unidad].lastDate)) > 0)) {
+        sum[x.unidad].lastDate = x.fecha;
+      }
+      grand += Number(x.litros) || 0;
+    }
+
+    var gt = document.getElementById("totalGeneralLitros");
+    if (gt) gt.textContent = grand.toFixed(2) + " L";
+
+    var sb = document.getElementById("summaryBody");
+    if (sb) {
+      var htmlS = "";
+      for (var k = 0; k < units.length; k++) {
+        var u = units[k];
+        var d = sum[u.id];
+        var fBadge = d.lastDate ? "<span class='date-pill'>" + fmtDate(d.lastDate) + "</span>" : "<span class='date-pill'>-</span>";
+        htmlS += "<tr><td><strong>" + u.id + "</strong></td><td>" + u.modelo + "</td><td>" + u.placa + "</td><td>" + fBadge + "</td><td>" + d.cnt + "</td><td><span class='badge-liters'>" + d.lit.toFixed(2) + " L</span></td><td><span class='badge-sug'>" + (Number(u.sugerido) || 0).toFixed(2) + " L</span></td></tr>";
+      }
+      sb.innerHTML = htmlS;
+    }
+
+    var asc = rows.slice().sort(function(a, b) {
+      if (a.fecha !== b.fecha) return String(a.fecha).localeCompare(String(b.fecha));
+      return (a.id || 0) - (b.id || 0);
+    });
+    var accMap = {}, run = {};
+    for (var m = 0; m < asc.length; m++) {
+      var c = asc[m];
+      run[c.unidad] = (run[c.unidad] || 0) + (Number(c.litros) || 0);
+      accMap[c.id] = run[c.unidad];
+    }
+
+    var hb = document.getElementById("historyBody");
+    if (!hb) return;
+    if (list.length === 0) {
+      hb.innerHTML = "<tr><td colspan='11' class='empty-msg'>No hay registros de combustible para mostrar.</td></tr>";
+      return;
+    }
+
+    var htmlH = "";
+    for (var n = 0; n < list.length; n++) {
+      var it = list[n];
+      var lv = Number(it.litros) || 0;
+      var av = accMap[it.id] !== undefined ? accMap[it.id] : lv;
+      var fCell = it.foto ? "<button type='button' class='btn btn-photo-sm' data-op='foto' data-i='" + n + "'>Ver Foto</button>" : "-";
+      htmlH += "<tr><td>" + fmtDate(it.fecha) + "</td><td><strong>" + it.unidad + "</strong></td><td>" + it.modelo + "</td><td>" + it.placa + "</td><td>" + it.chofer + "</td><td><strong>" + lv.toFixed(2) + " L</strong></td><td><span class='badge-liters'>" + av.toFixed(2) + " L</span></td><td><span class='badge-sug'>" + getSug(it.unidad).toFixed(2) + " L</span></td><td>" + fCell + "</td><td>" + (it.observacion || "-") + "</td><td><button type='button' class='btn btn-danger-sm' data-op='del' data-id='" + it.id + "'>Borrar</button></td></tr>";
+    }
+    hb.innerHTML = htmlH;
+  };
+
+  var hbEl = document.getElementById("historyBody");
+  if (hbEl) {
+    hbEl.addEventListener("click", function(ev) {
+      var t = ev.target;
+      if (!t || t.tagName !== "BUTTON") return;
+      var op = t.getAttribute("data-op");
+      if (op === "del") {
+        var did = Number(t.getAttribute("data-id"));
+        rows = rows.filter(function(z) { return Number(z.id) !== did; });
+        saveData();
+        window.r();
+        msg("Registro eliminado.", false);
+      } else if (op === "foto") {
+        var idx = Number(t.getAttribute("data-i"));
+        if (currentFiltered[idx] && currentFiltered[idx].foto) window.m(currentFiltered[idx].foto);
+      }
+    });
+  }
+
+  window.g = function() {
+    var us = document.getElementById("unidad");
+    var fi = document.getElementById("fecha");
+    var mi = document.getElementById("modelo");
+    var ps = document.getElementById("placa");
+    var cs = document.getElementById("chofer");
+    var li = document.getElementById("litros");
+    var oi = document.getElementById("observacion");
+
+    var rawL = li ? String(li.value || "").trim().replace(",", ".") : "";
+    var valL = parseFloat(rawL);
+    if (isNaN(valL) || valL <= 0) {
+      msg("Escribe los litros surtidos (ej. 40) antes de guardar.", true);
+      return;
+    }
+
+    var uid = us ? us.value : "NPR 01";
+    var uobj = { id: uid, modelo: mi ? mi.value : "Chevrolet NPR", placa: ps ? ps.value : "A91BF8M" };
+    for (var i = 0; i < units.length; i++) {
+      if (units[i].id === uid) { uobj = units[i]; break; }
+    }
+
+    var chofer = (cs && cs.value) ? cs.value : "Sin asignar";
+    var fecha = (fi && fi.value) ? fi.value : "2026-11-30";
+    var obs = oi ? String(oi.value || "").trim() : "";
+    var nowId = Date.now() + Math.floor(Math.random() * 900);
+
+    var rec = {
+      id: nowId, fecha: fecha, unidad: uobj.id, modelo: uobj.modelo,
+      placa: uobj.placa, chofer: chofer, litros: Number(valL.toFixed(2)),
+      observacion: obs, foto: fUrl || "",
+      fotoNombre: fUrl ? (uobj.id.replace(/\s+/g, "_") + "_" + nowId + ".jpg") : ""
+    };
+
+    rows.push(rec);
+    var ok = saveData();
+    if (!ok && rec.foto) { rec.foto = ""; rec.fotoNombre = ""; ok = saveData(); }
+
+    var fu = document.getElementById("filtroUnidad");
+    var fm = document.getElementById("filtroMes");
+    if (fu && fu.value !== "ALL" && fu.value !== uobj.id) fu.value = "ALL";
+    if (fm && fm.value && String(fecha).indexOf(fm.value) !== 0) fm.value = "";
+
+    if (li) li.value = "";
+    if (oi) oi.value = "";
+    window.qf();
+    window.r();
+    msg(ok ? ("Guardado: " + valL.toFixed(2) + " L en " + uobj.id + " (" + chofer + "). Total: " + rows.length) : "Guardado en pantalla (sin permiso de almacenamiento).", !ok);
+  };
+
+  window.clr = function() {
+    var fu = document.getElementById("filtroUnidad");
+    var fm = document.getElementById("filtroMes");
+    if (fu) fu.value = "ALL";
+    if (fm) fm.value = "";
+    window.r();
+  };
+
+  window.resetAll = function() {
+    if (rows.length === 0) { msg("No hay registros para borrar.", true); return; }
+    if (!confirm("¿Seguro que deseas borrar TODOS los registros de combustible?")) return;
+    rows = [];
+    try {
+      localStorage.removeItem(skey);
+      for (var i = 0; i < legacyKeys.length; i++) localStorage.removeItem(legacyKeys[i]);
+    } catch (e) {}
+    window.qf();
+    window.r();
+    msg("Historial borrado por completo.", false);
+  };
+
+  window.csv = function() {
+    var list = getFiltered();
+    if (list.length === 0) { msg("No hay registros para descargar.", true); return; }
+    var headers = ["Fecha", "Unidad", "Modelo", "Placa", "Chofer", "Litros Surtidos", "Sugerido Semanal", "Observacion"];
+    var lines = [headers.join(";")];
+    for (var j = 0; j < list.length; j++) {
+      var r = list[j];
+      lines.push([fmtDate(r.fecha), r.unidad, '"' + String(r.modelo || "").replace(/"/g, '""') + '"', r.placa, '"' + String(r.chofer || "").replace(/"/g, '""') + '"', (Number(r.litros) || 0).toFixed(2), getSug(r.unidad).toFixed(2), '"' + String(r.observacion || "").replace(/"/g, '""') + '"'].join(";"));
+    }
+    var blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "Control_Combustible_Emporium.csv";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  };
+
+  window.copyNote = function() {
+    var list = getFiltered();
+    if (list.length === 0) { msg("No hay registros para copiar.", true); return; }
+    copyText(buildReport(list), function(ok) {
+      msg(ok ? "Reporte copiado al portapapeles." : "No se pudo copiar automáticamente.", !ok);
+    });
+  };
+
+  window.wa = function() {
+    var list = getFiltered();
+    if (list.length === 0) { msg("No hay registros para compartir por WhatsApp.", true); return; }
+    var txt = buildReport(list);
+    copyText(txt, function() {});
+    var safeUrl = "https://api.whatsapp.com/send?text=" + encodeURIComponent(txt);
+    if (safeUrl.length > 1800) {
+      msg("Reporte copiado al portapapeles. Pégalo en WhatsApp.", false);
+      return;
+    }
+    window.open(safeUrl, "_blank", "noopener,noreferrer");
+  };
+
+  window.u();
+  window.r();
+})();
+</script>
+
+</body>
+</html>
